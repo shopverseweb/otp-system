@@ -250,6 +250,18 @@ export function AuthGate() {
             </>
           )}
         </p>
+
+        <footer className="mt-6 border-t border-slate-200/70 pt-4 text-center text-[11px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+          &copy; {new Date().getFullYear()} WhatsApp OTP Gateway &middot; Developed by{' '}
+          <a
+            href="https://github.com/shopverseweb"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+          >
+            ShopVerseWeb
+          </a>
+        </footer>
       </div>
     </main>
   );

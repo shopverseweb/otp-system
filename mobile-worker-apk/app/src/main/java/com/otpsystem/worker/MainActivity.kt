@@ -686,6 +686,15 @@ class MainActivity : AppCompatActivity() {
         btnOpenPortalQr.setOnClickListener { openPortal() }
         btnSignOut.setOnClickListener { performSignOut() }
 
+        val openShopVerse = View.OnClickListener {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/shopverseweb")))
+            } catch (_: Exception) {}
+        }
+        findViewById<View?>(R.id.tvLoginCopyright)?.setOnClickListener(openShopVerse)
+        findViewById<View?>(R.id.tvHomeCopyright)?.setOnClickListener(openShopVerse)
+        findViewById<View?>(R.id.cardCopyrightFooter)?.setOnClickListener(openShopVerse)
+
         tabPairPhone.setOnClickListener { setPairTabMode(phoneMode = true) }
         tabPairQr.setOnClickListener { setPairTabMode(phoneMode = false) }
         btnGetPairCode.setOnClickListener { requestLocalPairingCode() }

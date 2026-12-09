@@ -170,6 +170,16 @@
                 android:text="Zero-credential cloud sync • End-to-end account isolation"
                 android:textColor="#64748B"
                 android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvLoginCopyright"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="© 2026 Developed by ShopVerseWeb"
+                android:textColor="#34D399"
+                android:textSize="11sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </ScrollView>
 
@@ -212,7 +222,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="v2.0.2 • Private Cloud Server"
+                android:text="v2.0.4 • Developed by ShopVerseWeb"
                 android:textColor="#94A3B8"
                 android:textSize="11sp" />
         </LinearLayout>
@@ -771,6 +781,17 @@
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvHomeCopyright"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="4dp"
+                    android:gravity="center"
+                    android:text="© 2026 WhatsApp OTP Gateway • Developed by ShopVerseWeb"
+                    android:textColor="#64748B"
+                    android:textSize="11sp" />
 
             </LinearLayout>
         </ScrollView>
@@ -1498,6 +1519,44 @@
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
+                </LinearLayout>
+
+                <!-- Branded Copyright & Attribution Footer Card -->
+                <LinearLayout
+                    android:id="@+id/cardCopyrightFooter"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:layout_marginBottom="6dp"
+                    android:background="@drawable/bg_card"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="WhatsApp OTP Gateway"
+                        android:textColor="#E2E8F0"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="© 2026 Developed by ShopVerseWeb"
+                        android:textColor="#34D399"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="All rights reserved • Tap to visit github.com/shopverseweb"
+                        android:textColor="#64748B"
+                        android:textSize="10sp" />
                 </LinearLayout>
 
             </LinearLayout>

@@ -227,9 +227,22 @@ export function Sidebar({
             <PanelLeftOpenIcon className="h-4 w-4" />
           </button>
         ) : (
-          <p className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-            WhatsApp OTP Gateway · v1
-          </p>
+          <div className="space-y-0.5 text-[11px] leading-tight">
+            <p className="font-medium text-slate-500 dark:text-slate-400">
+              &copy; {new Date().getFullYear()} Developed by{' '}
+              <a
+                href="https://github.com/shopverseweb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+              >
+                ShopVerseWeb
+              </a>
+            </p>
+            <p className="text-[10px] text-slate-400 dark:text-slate-500">
+              WhatsApp OTP Gateway
+            </p>
+          </div>
         )}
       </div>
     </div>

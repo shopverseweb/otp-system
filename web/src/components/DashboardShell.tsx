@@ -62,6 +62,24 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
+        <footer className="border-t border-slate-200/70 bg-white/60 px-4 py-4 text-center backdrop-blur-sm sm:px-6 lg:px-8 dark:border-slate-800/70 dark:bg-slate-900/40">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1.5 text-xs text-slate-500 sm:flex-row dark:text-slate-400">
+            <p>
+              &copy; {new Date().getFullYear()} <span className="font-semibold text-slate-700 dark:text-slate-200">WhatsApp OTP Gateway</span>. All rights reserved.
+            </p>
+            <p>
+              Developed by{' '}
+              <a
+                href="https://github.com/shopverseweb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-emerald-600 transition hover:text-emerald-700 hover:underline dark:text-emerald-400 dark:hover:text-emerald-300"
+              >
+                ShopVerseWeb
+              </a>
+            </p>
+          </div>
+        </footer>
       </div>
     </div>
   );

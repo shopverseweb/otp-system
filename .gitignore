@@ -17,4 +17,5 @@ mobile-worker-apk/app/src/main/jniLibs/
 mobile-worker-apk/app/src/main/cpp/include/
 mobile-worker-apk/app/src/main/assets/worker.cjs
 mobile-worker-apk/app/src/main/assets/default_config.json
-web/public/updates/*.apk
+# Only the single latest zero-secret release APK in web/public/updates/ is tracked
+# so GitHub -> Vercel auto-deployments never 404 on /api/worker-update/download.

@@ -14,12 +14,31 @@ export async function GET(req: NextRequest) {
     const raw = await fs.readFile(manifestPath, 'utf8');
     const manifest = JSON.parse(raw);
     const apkPath = typeof manifest.apkUrl === 'string' ? manifest.apkUrl.trim() : '';
-    if (!apkPath) {
+    const fallbackUrl =
+      typeof manifest.apkFallbackUrl === 'string' ? manifest.apkFallbackUrl.trim() : '';
+
+    if (!apkPath && !fallbackUrl) {
       return NextResponse.json({ ok: false, error: 'No APK release published yet.' }, { status: 404 });
     }
-    const targetUrl = apkPath.startsWith('http')
-      ? apkPath
-      : new URL(apkPath, req.nextUrl.origin).toString();
+
+    let targetUrl: string;
+    if (apkPath.startsWith('http://') || apkPath.startsWith('https://')) {
+      targetUrl = apkPath;
+    } else if (apkPath) {
+      const localApkFile = path.join(process.cwd(), 'public', apkPath.replace(/^\/+/, ''));
+      const existsLocally = await fs
+        .access(localApkFile)
+        .then(() => true)
+        .catch(() => false);
+      if (existsLocally || !fallbackUrl) {
+        targetUrl = new URL(apkPath, req.nextUrl.origin).toString();
+      } else {
+        targetUrl = fallbackUrl;
+      }
+    } else {
+      targetUrl = fallbackUrl;
+    }
+
     return NextResponse.redirect(targetUrl, {
       status: 302,
       headers: {

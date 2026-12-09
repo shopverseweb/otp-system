@@ -1,0 +1,14 @@
+{
+  "name": "whatsapp-otp-system",
+  "version": "2.0.3",
+  "private": true,
+  "description": "Enterprise Multi-Tenant WhatsApp OTP Delivery & Verification Platform",
+  "scripts": {
+    "dev": "npm --prefix web run dev",
+    "dev:all": "node start-dev.mjs",
+    "dev:worker": "npm --prefix whatsapp-worker start",
+    "build": "npm --prefix web run build",
+    "start": "npm --prefix web start",
+    "lint": "npm --prefix web run lint"
+  }
+}

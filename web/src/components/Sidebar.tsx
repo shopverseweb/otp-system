@@ -47,22 +47,40 @@ export function Sidebar({
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/worker-update', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data?.ok || !data?.apkUrl) return;
-        setApkMeta({
-          version: String(data.apkVersionName || 'latest'),
-          url: String(data.apkUrl),
-        });
-      })
-      .catch(() => {});
+
+    const loadLatestRelease = () => {
+      fetch(`/api/worker-update?t=${Date.now()}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data?.ok || !data?.apkUrl) return;
+          setApkMeta({
+            version: String(data.apkVersionName || 'latest'),
+            url: String(data.apkUrl),
+          });
+        })
+        .catch(() => {});
+    };
+
+    loadLatestRelease();
+    const intervalId = window.setInterval(loadLatestRelease, 60_000);
+    const onFocus = () => loadLatestRelease();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') loadLatestRelease();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
-  const apkDownloadHref = apkMeta?.url || '/api/worker-update/download';
+  // Always point to the dynamic /api/worker-update/download endpoint so even an idle tab
+  // always downloads the very latest published APK on click.
+  const apkDownloadHref = '/api/worker-update/download';
   const apkFileName = apkMeta?.version
     ? `whatsapp-otp-worker-v${apkMeta.version}.apk`
     : 'whatsapp-otp-worker.apk';
@@ -240,7 +258,7 @@ export function Sidebar({
               </a>
             </p>
             <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              WhatsApp OTP Gateway
+              WhatsApp OTP Gateway{apkMeta?.version ? ` · v${apkMeta.version}` : ''}
             </p>
           </div>
         )}

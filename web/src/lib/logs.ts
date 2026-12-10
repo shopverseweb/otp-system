@@ -4,7 +4,7 @@ import path from 'node:path';
 import { NextRequest } from 'next/server';
 import { getDbPool } from './db';
 
-export type LogCategory = 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP';
+export type LogCategory = 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP' | 'SMS';
 
 export interface ActivityLogEntry {
   id: string;

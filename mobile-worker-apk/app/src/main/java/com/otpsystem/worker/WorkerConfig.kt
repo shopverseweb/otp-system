@@ -30,9 +30,15 @@ data class WorkerConfigData(
     val hideFromRecents: Boolean = true,
     val serverStartedAt: Long = 0L,
     val revivalCount: Int = 0,
-    val lastRevivedReason: String = ""
+    val lastRevivedReason: String = "",
+    val smsEnabled: Boolean = true,
+    val smsSimMode: String = "AUTO",
+    val smsDailyLimit: Int = 200,
+    val smsSentToday: Int = 0,
+    val smsLastResetDate: String = ""
 ) {
     fun isLoggedIn(): Boolean = mobileToken.isNotBlank() && userId.isNotBlank()
+    fun isAdmin(): Boolean = userRole.equals("admin", ignoreCase = true)
 }
 
 object WorkerConfig {
@@ -98,7 +104,12 @@ object WorkerConfig {
                 hideFromRecents = json.optBoolean("hideFromRecents", true),
                 serverStartedAt = json.optLong("serverStartedAt", 0L),
                 revivalCount = json.optInt("revivalCount", 0),
-                lastRevivedReason = json.optString("lastRevivedReason", "")
+                lastRevivedReason = json.optString("lastRevivedReason", ""),
+                smsEnabled = json.optBoolean("smsEnabled", true),
+                smsSimMode = json.optString("smsSimMode", "AUTO").ifBlank { "AUTO" },
+                smsDailyLimit = json.optInt("smsDailyLimit", 200).coerceIn(10, 2000),
+                smsSentToday = json.optInt("smsSentToday", 0).coerceAtLeast(0),
+                smsLastResetDate = json.optString("smsLastResetDate", "")
             )
         } catch (_: Exception) {
             WorkerConfigData(
@@ -136,6 +147,11 @@ object WorkerConfig {
             put("serverStartedAt", data.serverStartedAt)
             put("revivalCount", data.revivalCount)
             put("lastRevivedReason", data.lastRevivedReason)
+            put("smsEnabled", data.smsEnabled)
+            put("smsSimMode", data.smsSimMode)
+            put("smsDailyLimit", data.smsDailyLimit)
+            put("smsSentToday", data.smsSentToday)
+            put("smsLastResetDate", data.smsLastResetDate)
         }
         val tmp = File(context.filesDir, "$CONFIG_FILE.tmp")
         val dst = File(context.filesDir, CONFIG_FILE)
@@ -268,6 +284,31 @@ object WorkerConfig {
                 lastRevivedReason = reason
             )
         )
+    }
+
+    private fun todayDateKey(): String {
+        val sdf = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        return sdf.format(java.util.Date())
+    }
+
+    @Synchronized
+    fun getSmsSentToday(context: Context): Int {
+        val cur = load(context)
+        val today = todayDateKey()
+        if (cur.smsLastResetDate != today) {
+            save(context, cur.copy(smsSentToday = 0, smsLastResetDate = today))
+            return 0
+        }
+        return cur.smsSentToday
+    }
+
+    @Synchronized
+    fun incrementSmsSentToday(context: Context): Int {
+        val cur = load(context)
+        val today = todayDateKey()
+        val next = if (cur.smsLastResetDate == today) cur.smsSentToday + 1 else 1
+        save(context, cur.copy(smsSentToday = next, smsLastResetDate = today))
+        return next
     }
 
     fun sha256OfFile(file: File): String {

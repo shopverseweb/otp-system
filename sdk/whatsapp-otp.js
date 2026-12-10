@@ -61,7 +61,7 @@ export function createWhatsAppOtpClient({ baseUrl, apiKey, timeoutMs = 20000 }) 
       });
     },
 
-    /** Verify OTP entered by user */
+    /** Verify WhatsApp OTP entered by user */
     verify(phone, otp, options = {}) {
       return request('/api/v1/otp/verify', 'POST', {
         phone,
@@ -69,6 +69,29 @@ export function createWhatsAppOtpClient({ baseUrl, apiKey, timeoutMs = 20000 }) 
         purpose: options.purpose || 'verification',
         requestId: options.requestId,
       });
+    },
+
+    /** Separate Masked SMS OTP Product (requires an sms_live_* API key) */
+    sms: {
+      status() {
+        return request('/api/v1/sms/status', 'GET');
+      },
+      send(phone, options = {}) {
+        return request('/api/v1/sms/otp/send', 'POST', {
+          phone,
+          purpose: options.purpose || 'verification',
+          senderId: options.senderId,
+          webOtpDomain: options.webOtpDomain,
+          androidAppHash: options.androidAppHash,
+        });
+      },
+      verify(phone, otp, options = {}) {
+        return request('/api/v1/sms/otp/verify', 'POST', {
+          phone,
+          otp,
+          purpose: options.purpose || 'verification',
+        });
+      },
     },
   };
 }

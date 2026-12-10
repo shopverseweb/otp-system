@@ -9,20 +9,26 @@ import {
   CodeIcon,
   DownloadIcon,
   KeyIcon,
+  MessageSquareIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   QrIcon,
+  ShieldIcon,
   SmartphoneIcon,
   UsersIcon,
 } from '@/components/Icons';
 import { useDashboard } from '@/context/DashboardContext';
 
 export const NAV_ITEMS = [
-  { href: '/', label: 'Overview', description: 'WhatsApp & OTP Console', icon: QrIcon, adminOnly: false },
-  { href: '/keys', label: 'API Keys', description: 'Manage project keys', icon: KeyIcon, adminOnly: false },
-  { href: '/integrate', label: 'Integrate', description: 'SDKs & REST snippets', icon: CodeIcon, adminOnly: false },
-  { href: '/logs', label: 'Activity Logs', description: 'Audit & OTP history', icon: ActivityIcon, adminOnly: true },
-  { href: '/users', label: 'User Management', description: 'Manage users & roles', icon: UsersIcon, adminOnly: true },
+  { href: '/', label: 'Overview & Console', description: 'WhatsApp Device & OTP Console', icon: QrIcon, adminOnly: false, section: 'WHATSAPP OTP' },
+  { href: '/keys', label: 'WhatsApp API Keys', description: 'Manage otp_live_* project keys', icon: KeyIcon, adminOnly: false, section: 'WHATSAPP OTP' },
+  { href: '/sms', label: 'SMS Console', description: 'Send & verify masked SMS OTPs', icon: MessageSquareIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
+  { href: '/sms/keys', label: 'SMS API Keys', description: 'Manage sms_live_* keys & Sender IDs', icon: KeyIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
+  { href: '/sms/reports', label: 'Delivery Reports', description: 'Carrier DLR status & logs', icon: ActivityIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
+  { href: '/sms/providers', label: 'Providers & Credits', description: 'Masking gateways, Twilio & credits', icon: ShieldIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
+  { href: '/integrate', label: 'Integrate & SDKs', description: 'WhatsApp & SMS REST + SDKs', icon: CodeIcon, adminOnly: false, section: 'PLATFORM' },
+  { href: '/logs', label: 'Activity Logs', description: 'Audit & OTP history', icon: ActivityIcon, adminOnly: true, section: 'PLATFORM' },
+  { href: '/users', label: 'User Management', description: 'Manage users & roles', icon: UsersIcon, adminOnly: true, section: 'PLATFORM' },
 ] as const;
 
 interface SidebarProps {
@@ -141,43 +147,54 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Navigation Links */}
+      {/* Navigation Links Grouped by Product */}
       <div className="flex-1 overflow-y-auto px-3 py-5">
-        {!isCollapsed && (
-          <p className="mb-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Navigation
-          </p>
-        )}
-        <nav aria-label="Sidebar navigation" className="space-y-1">
-          {visibleNavItems.map(({ href, label, icon: Icon }) => {
-            const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={onCloseMobile}
-                title={isCollapsed ? label : undefined}
-                aria-label={label}
-                className={`group flex items-center rounded-xl py-2.5 text-sm font-medium transition ${
-                  isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
-                } ${
-                  active
-                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/70'
-                    : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 shrink-0 transition ${
-                    active
-                      ? 'text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200'
-                  }`}
-                />
-                {!isCollapsed && <span className="truncate">{label}</span>}
-              </Link>
-            );
-          })}
-        </nav>
+        {(['WHATSAPP OTP', 'SMS OTP (MASKED)', 'PLATFORM'] as const).map((sectionName, sIdx) => {
+          const items = visibleNavItems.filter((item) => item.section === sectionName);
+          if (items.length === 0) return null;
+          return (
+            <div key={sectionName} className={sIdx > 0 ? 'mt-5' : ''}>
+              {!isCollapsed && (
+                <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  {sectionName}
+                </p>
+              )}
+              <nav aria-label={sectionName} className="space-y-1">
+                {items.map(({ href, label, icon: Icon }) => {
+                  const active =
+                    href === '/' || href === '/sms'
+                      ? pathname === href
+                      : pathname.startsWith(href);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      onClick={onCloseMobile}
+                      title={isCollapsed ? label : undefined}
+                      aria-label={label}
+                      className={`group flex items-center rounded-xl py-2.5 text-sm font-medium transition ${
+                        isCollapsed ? 'justify-center px-2' : 'gap-3 px-3'
+                      } ${
+                        active
+                          ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-800/70'
+                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition ${
+                          active
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : 'text-slate-400 group-hover:text-slate-700 dark:text-slate-500 dark:group-hover:text-slate-200'
+                        }`}
+                      />
+                      {!isCollapsed && <span className="truncate">{label}</span>}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          );
+        })}
       </div>
 
       {/* Android Worker APK Download Card */}

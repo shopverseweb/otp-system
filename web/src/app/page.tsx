@@ -1,5 +1,6 @@
 import { AdminSessionsPanel } from '@/components/overview/AdminSessionsPanel';
 import { OtpConsoleCard } from '@/components/overview/OtpConsoleCard';
+import { SmsOverviewCard } from '@/components/overview/SmsOverviewCard';
 import { WhatsAppDeviceCard } from '@/components/overview/WhatsAppDeviceCard';
 
 export default function OverviewPage() {
@@ -10,7 +11,7 @@ export default function OverviewPage() {
           Overview
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Manage your paired WhatsApp device and test live OTP delivery &amp; verification.
+          Manage your paired WhatsApp device, test live OTP delivery, and monitor your separate Masked SMS OTP Gateway.
         </p>
       </div>
 
@@ -18,6 +19,8 @@ export default function OverviewPage() {
         <WhatsAppDeviceCard />
         <OtpConsoleCard />
       </div>
+
+      <SmsOverviewCard />
 
       <AdminSessionsPanel />
     </div>

@@ -1,10 +1,14 @@
 import { Pool } from 'pg';
 
+const SCHEMA_VERSION = 3;
+
 declare global {
   // eslint-disable-next-line no-var
   var _pgPool: Pool | undefined;
   // eslint-disable-next-line no-var
   var _pgSchemaPromise: Promise<void> | undefined;
+  // eslint-disable-next-line no-var
+  var _pgSchemaVersion: number | undefined;
 }
 
 export function isDatabaseConfigured(): boolean {
@@ -152,6 +156,129 @@ async function ensureSchema(pool: Pool): Promise<void> {
       completed_at TIMESTAMPTZ
     );
     CREATE INDEX IF NOT EXISTS idx_wa_jobs_pending ON wa_jobs (created_at) WHERE status = 'PENDING';
+
+    -- ========================================================================
+    -- SMS OTP (Separate Masking SMS Product — Fully Isolated from WhatsApp)
+    -- ========================================================================
+    CREATE TABLE IF NOT EXISTS sms_api_keys (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      sender_id TEXT NOT NULL DEFAULT 'SHOPVERSE',
+      key_prefix TEXT NOT NULL,
+      key_hash TEXT UNIQUE NOT NULL,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      otp_length INTEGER NOT NULL DEFAULT 6,
+      expiry_minutes INTEGER NOT NULL DEFAULT 5,
+      message_template TEXT NOT NULL DEFAULT '',
+      allowed_origins JSONB NOT NULL DEFAULT '[]'::jsonb,
+      allowed_countries JSONB NOT NULL DEFAULT '["92"]'::jsonb,
+      web_otp_domain TEXT NOT NULL DEFAULT '',
+      android_app_hash TEXT NOT NULL DEFAULT '',
+      usage_count INTEGER NOT NULL DEFAULT 0,
+      last_used_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_api_keys_owner ON sms_api_keys (owner_id);
+
+    CREATE TABLE IF NOT EXISTS sms_otps (
+      request_id TEXT PRIMARY KEY,
+      phone TEXT NOT NULL,
+      purpose TEXT NOT NULL,
+      project_id TEXT NOT NULL,
+      otp_hash TEXT NOT NULL,
+      salt TEXT NOT NULL,
+      otp_length INTEGER NOT NULL DEFAULT 6,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_otps_phone_purpose ON sms_otps (phone, purpose);
+    CREATE INDEX IF NOT EXISTS idx_sms_otps_expires_at ON sms_otps (expires_at);
+
+    CREATE TABLE IF NOT EXISTS sms_rate_limits (
+      id BIGSERIAL PRIMARY KEY,
+      phone TEXT NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_rate_phone_created ON sms_rate_limits (phone, created_at DESC);
+
+    CREATE TABLE IF NOT EXISTS sms_messages (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      project_id TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      sender_id TEXT NOT NULL,
+      body_preview TEXT NOT NULL,
+      provider TEXT NOT NULL,
+      provider_message_id TEXT,
+      status TEXT NOT NULL DEFAULT 'QUEUED',
+      cost NUMERIC(10, 4) NOT NULL DEFAULT 0,
+      error_code TEXT,
+      error_message TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_messages_owner_created ON sms_messages (owner_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_sms_messages_provider_id ON sms_messages (provider_message_id);
+
+    CREATE TABLE IF NOT EXISTS sms_provider_configs (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL DEFAULT '__global__',
+      provider_type TEXT NOT NULL,
+      label TEXT NOT NULL,
+      credentials_enc TEXT NOT NULL,
+      approved_sender_ids JSONB NOT NULL DEFAULT '["SHOPVERSE"]'::jsonb,
+      default_sender_id TEXT NOT NULL DEFAULT 'SHOPVERSE',
+      priority INTEGER NOT NULL DEFAULT 1,
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_providers_owner ON sms_provider_configs (owner_id, priority);
+
+    CREATE TABLE IF NOT EXISTS sms_credits (
+      owner_id TEXT PRIMARY KEY,
+      balance INTEGER NOT NULL DEFAULT 100,
+      monthly_limit INTEGER NOT NULL DEFAULT 1000,
+      used_this_month INTEGER NOT NULL DEFAULT 0,
+      reset_month TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    CREATE TABLE IF NOT EXISTS sms_jobs (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      phone TEXT NOT NULL,
+      message TEXT NOT NULL,
+      sender_id TEXT NOT NULL DEFAULT 'SIM',
+      status TEXT NOT NULL DEFAULT 'PENDING',
+      sim_slot INTEGER,
+      node_id TEXT,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      error_code TEXT,
+      error_message TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      sent_at TIMESTAMPTZ,
+      delivered_at TIMESTAMPTZ
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_jobs_owner_pending ON sms_jobs (owner_id, created_at) WHERE status = 'PENDING';
+
+    CREATE TABLE IF NOT EXISTS sms_nodes (
+      node_id TEXT NOT NULL,
+      sim_slot INTEGER NOT NULL DEFAULT 0,
+      owner_id TEXT NOT NULL,
+      node_name TEXT NOT NULL DEFAULT 'Android Phone',
+      subscription_id INTEGER NOT NULL DEFAULT -1,
+      carrier_name TEXT NOT NULL DEFAULT 'SIM',
+      enabled BOOLEAN NOT NULL DEFAULT TRUE,
+      daily_limit INTEGER NOT NULL DEFAULT 200,
+      sent_today INTEGER NOT NULL DEFAULT 0,
+      last_seen_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (node_id, sim_slot)
+    );
+    CREATE INDEX IF NOT EXISTS idx_sms_nodes_owner ON sms_nodes (owner_id, last_seen_at DESC);
   `);
 }
 
@@ -180,9 +307,11 @@ export async function getDbPool(): Promise<Pool | null> {
     });
   }
 
-  if (!global._pgSchemaPromise) {
+  if (!global._pgSchemaPromise || global._pgSchemaVersion !== SCHEMA_VERSION) {
+    global._pgSchemaVersion = SCHEMA_VERSION;
     global._pgSchemaPromise = ensureSchema(global._pgPool).catch((err) => {
       global._pgSchemaPromise = undefined;
+      global._pgSchemaVersion = undefined;
       throw err;
     });
   }

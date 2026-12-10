@@ -81,6 +81,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sectionLogs: View
     private lateinit var sectionSettings: View
     private lateinit var tabHome: LinearLayout
+    private lateinit var spacerTabLogs: View
     private lateinit var tabLogs: LinearLayout
     private lateinit var tabSettings: LinearLayout
     private lateinit var ivTabHomeIcon: ImageView
@@ -148,6 +149,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var swNotifyLogs: SwitchCompat
     private lateinit var swNotifyFailedOnly: SwitchCompat
     private lateinit var swNotifyUpdates: SwitchCompat
+    private lateinit var tvSmsStatusSummary: TextView
+    private lateinit var swSmsEnabled: SwitchCompat
+    private lateinit var btnGrantSmsPerm: Button
+    private lateinit var btnCycleSimMode: Button
     private lateinit var tvReadinessScore: TextView
     private lateinit var btnBatteryFix: Button
     private lateinit var btnExactAlarmFix: Button
@@ -290,6 +295,7 @@ class MainActivity : AppCompatActivity() {
         sectionLogs = findViewById(R.id.sectionLogs)
         sectionSettings = findViewById(R.id.sectionSettings)
         tabHome = findViewById(R.id.tabHome)
+        spacerTabLogs = findViewById(R.id.spacerTabLogs)
         tabLogs = findViewById(R.id.tabLogs)
         tabSettings = findViewById(R.id.tabSettings)
         ivTabHomeIcon = findViewById(R.id.ivTabHomeIcon)
@@ -353,6 +359,10 @@ class MainActivity : AppCompatActivity() {
         swNotifyLogs = findViewById(R.id.swNotifyLogs)
         swNotifyFailedOnly = findViewById(R.id.swNotifyFailedOnly)
         swNotifyUpdates = findViewById(R.id.swNotifyUpdates)
+        tvSmsStatusSummary = findViewById(R.id.tvSmsStatusSummary)
+        swSmsEnabled = findViewById(R.id.swSmsEnabled)
+        btnGrantSmsPerm = findViewById(R.id.btnGrantSmsPerm)
+        btnCycleSimMode = findViewById(R.id.btnCycleSimMode)
         tvReadinessScore = findViewById(R.id.tvReadinessScore)
         btnBatteryFix = findViewById(R.id.btnBatteryFix)
         btnExactAlarmFix = findViewById(R.id.btnExactAlarmFix)
@@ -388,6 +398,18 @@ class MainActivity : AppCompatActivity() {
                 tvAccountRoleBadge.setBackgroundResource(R.drawable.bg_badge_standby)
                 tvAccountRoleBadge.setTextColor(Color.parseColor("#7DD3FC"))
             }
+
+            // Admin-only Activity Logs: hide Activity tab, Home logs button, and log alert switches for regular users
+            val logsVis = if (isAdmin) View.VISIBLE else View.GONE
+            tabLogs.visibility = logsVis
+            spacerTabLogs.visibility = logsVis
+            btnHomeOpenLogs.visibility = logsVis
+            swNotifyLogs.visibility = logsVis
+            swNotifyFailedOnly.visibility = logsVis
+            if (!isAdmin && currentTab == 1) {
+                switchTab(0)
+            }
+            updateSmsGatewayUi()
         }
     }
 
@@ -539,10 +561,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchTab(index: Int) {
-        currentTab = index
-        sectionHome.visibility = if (index == 0) View.VISIBLE else View.GONE
-        sectionLogs.visibility = if (index == 1) View.VISIBLE else View.GONE
-        sectionSettings.visibility = if (index == 2) View.VISIBLE else View.GONE
+        val safeIndex = if (index == 1 && !WorkerConfig.load(this).isAdmin()) 0 else index
+        currentTab = safeIndex
+        sectionHome.visibility = if (safeIndex == 0) View.VISIBLE else View.GONE
+        sectionLogs.visibility = if (safeIndex == 1) View.VISIBLE else View.GONE
+        sectionSettings.visibility = if (safeIndex == 2) View.VISIBLE else View.GONE
 
         val activeColor = Color.parseColor("#6EE7B7")
         val idleColor = Color.parseColor("#94A3B8")
@@ -553,7 +576,7 @@ class MainActivity : AppCompatActivity() {
             Triple(tabSettings, ivTabSettingsIcon, tvTabSettingsLabel)
         )
         tabs.forEachIndexed { idx, (container, icon, label) ->
-            if (idx == index) {
+            if (idx == safeIndex) {
                 container.setBackgroundResource(R.drawable.bg_tab_active)
                 icon.setColorFilter(activeColor)
                 label.setTextColor(activeColor)
@@ -564,7 +587,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        if (index == 1 && selectedCategory != "SYSTEM") {
+        if (safeIndex == 1 && selectedCategory != "SYSTEM") {
             refreshActivityLogs(force = true)
         }
     }
@@ -639,6 +662,8 @@ class MainActivity : AppCompatActivity() {
         swNotifyFailedOnly.isChecked = cfg.notifyFailedOnly
         swNotifyFailedOnly.isEnabled = cfg.notifyActivityLogs
         swNotifyUpdates.isChecked = cfg.notifyAppUpdates
+        swSmsEnabled.isChecked = cfg.smsEnabled
+        updateSmsGatewayUi()
 
         if (cfg.lastPhone.isNotBlank()) tvWaPhone.text = "+${cfg.lastPhone}"
         tvOtpCount.text = cfg.lastOtpCount.toString()
@@ -759,6 +784,37 @@ class MainActivity : AppCompatActivity() {
         swNotifyLogs.setOnCheckedChangeListener(prefListener)
         swNotifyFailedOnly.setOnCheckedChangeListener(prefListener)
         swNotifyUpdates.setOnCheckedChangeListener(prefListener)
+        swSmsEnabled.setOnCheckedChangeListener { _, isChecked ->
+            if (bindingConfigUi) return@setOnCheckedChangeListener
+            val cur = WorkerConfig.load(this)
+            WorkerConfig.save(this, cur.copy(smsEnabled = isChecked))
+            if (isChecked && !SimInventory.hasSendSmsPermission(this)) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE),
+                    102
+                )
+            }
+            updateSmsGatewayUi()
+        }
+        btnGrantSmsPerm.setOnClickListener {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.READ_PHONE_STATE),
+                102
+            )
+        }
+        btnCycleSimMode.setOnClickListener {
+            val cur = WorkerConfig.load(this)
+            val next = when (cur.smsSimMode.uppercase()) {
+                "AUTO" -> "SIM1"
+                "SIM1" -> "SIM2"
+                else -> "AUTO"
+            }
+            WorkerConfig.save(this, cur.copy(smsSimMode = next))
+            updateSmsGatewayUi()
+            Toast.makeText(this, "SMS SIM mode: $next", Toast.LENGTH_SHORT).show()
+        }
 
         swBackgroundServer.setOnCheckedChangeListener { _, isChecked ->
             if (bindingConfigUi) return@setOnCheckedChangeListener
@@ -825,7 +881,28 @@ class MainActivity : AppCompatActivity() {
         updateBatteryButtonState()
     }
 
+    private fun updateSmsGatewayUi() {
+        val cfg = WorkerConfig.load(this)
+        val hasPerm = SimInventory.hasSendSmsPermission(this)
+        val sims = SimInventory.listActiveSims(this)
+        val sentToday = WorkerConfig.getSmsSentToday(this)
+        val simNames = sims.joinToString(", ") { "SIM ${it.simSlot + 1} (${it.carrierName})" }
+        tvSmsStatusSummary.text = if (hasPerm) {
+            "Ready • $simNames • Today: $sentToday / ${cfg.smsDailyLimit}"
+        } else {
+            "Tap 'Allow SMS Permission' to send free SMS OTPs via your phone SIM."
+        }
+        btnGrantSmsPerm.text = if (hasPerm) "SMS Perm: OK ✓" else "Allow SMS Permission"
+        btnGrantSmsPerm.setTextColor(Color.parseColor(if (hasPerm) "#34D399" else "#FBBF24"))
+        btnCycleSimMode.text = when (cfg.smsSimMode.uppercase()) {
+            "SIM1" -> "SIM: SIM 1 Only"
+            "SIM2" -> "SIM: SIM 2 Only"
+            else -> "SIM: Auto Rotate"
+        }
+    }
+
     private fun refreshActivityLogs(force: Boolean = false) {
+        if (!WorkerConfig.load(this).isAdmin()) return
         val now = System.currentTimeMillis()
         if (!force && now - lastLogsFetchMs < 8000L) return
         lastLogsFetchMs = now

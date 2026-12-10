@@ -95,6 +95,7 @@ class WorkerForegroundService : Service() {
     private var wifiLock: WifiManager.WifiLock? = null
     private var monitorExecutor: ScheduledExecutorService? = null
     private var otaExecutor: ScheduledExecutorService? = null
+    private var smsEngine: SmsEngine? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var screenUnlockReceiver: BroadcastReceiver? = null
     private var monitorTickCount = 0
@@ -150,6 +151,10 @@ class WorkerForegroundService : Service() {
         WorkerWatchdogJobService.schedule(applicationContext)
         WorkerWatchdogWorker.schedule(applicationContext)
         startNodeRuntimeIfNeeded()
+        if (smsEngine == null) {
+            smsEngine = SmsEngine(applicationContext)
+        }
+        smsEngine?.start()
         startStatusMonitor()
         startSilentOtaChecker()
 
@@ -473,6 +478,8 @@ class WorkerForegroundService : Service() {
         monitorExecutor = null
         otaExecutor?.shutdownNow()
         otaExecutor = null
+        smsEngine?.stop()
+        smsEngine = null
 
         updateNotification(
             if (scheduleRevive) "Updating OTP Worker..." else "Stopping OTP Worker...",
@@ -514,7 +521,7 @@ class WorkerForegroundService : Service() {
 
     private fun checkAndNotifyNewActivityLogs() {
         val cfg = WorkerConfig.load(applicationContext)
-        if (!cfg.notifyActivityLogs) return
+        if (!cfg.isAdmin() || !cfg.notifyActivityLogs) return
         var conn: HttpURLConnection? = null
         try {
             conn = (URL("http://127.0.0.1:4000/activity-logs?category=ALL&limit=10").openConnection() as HttpURLConnection).apply {
@@ -699,6 +706,8 @@ class WorkerForegroundService : Service() {
     override fun onDestroy() {
         monitorExecutor?.shutdownNow()
         otaExecutor?.shutdownNow()
+        smsEngine?.stop()
+        smsEngine = null
         if (!stopping.get() && WorkerConfig.load(applicationContext).shouldRun) {
             scheduleImmediateRevive(1200L, "Service-Destroy")
             scheduleNextWatchdogAlarm(applicationContext, 60_000L)

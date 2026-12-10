@@ -42,11 +42,11 @@ export interface ProjectKey {
   createdAt: string;
 }
 
-export type LogFilter = 'ALL' | 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP';
+export type LogFilter = 'ALL' | 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP' | 'SMS';
 
 export interface ActivityLog {
   id: string;
-  category: 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP';
+  category: 'AUTH' | 'OTP' | 'API_KEY' | 'WHATSAPP' | 'SMS';
   actor: string;
   target: string;
   action: string;

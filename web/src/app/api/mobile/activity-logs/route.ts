@@ -15,8 +15,16 @@ export async function GET(req: NextRequest) {
   const user = auth.user;
   const pool = auth.pool;
 
+  // Admin-only: regular users cannot view Activity Logs in the Mobile App
+  if (user.role !== 'admin') {
+    return NextResponse.json(
+      { ok: false, error: 'Activity logs are restricted to administrators.', logs: [] },
+      { status: 403 }
+    );
+  }
+
   const rawCat = String(req.nextUrl.searchParams.get('category') || 'ALL').trim().toUpperCase();
-  const validCategories = ['OTP', 'WHATSAPP', 'AUTH', 'API_KEY'];
+  const validCategories = ['OTP', 'WHATSAPP', 'AUTH', 'API_KEY', 'SMS'];
   const cat = validCategories.includes(rawCat) ? rawCat : null;
   const limit = Math.min(100, Math.max(10, Number(req.nextUrl.searchParams.get('limit') || 60)));
 

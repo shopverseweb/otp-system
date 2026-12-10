@@ -1210,6 +1210,77 @@
                         android:textSize="13sp" />
                 </LinearLayout>
 
+                <!-- Free SIM SMS OTP Gateway Card -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Free SIM SMS OTP Gateway"
+                        android:textColor="#F8FAFC"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvSmsStatusSummary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Send SMS OTPs free via your phone SIM (SIM 1 / SIM 2 / Auto Rotate)"
+                        android:textColor="#94A3B8"
+                        android:textSize="11sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/swSmsEnabled"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Enable SIM SMS Gateway (24/7)"
+                        android:textColor="#E2E8F0"
+                        android:textSize="13sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal">
+
+                        <Button
+                            android:id="@+id/btnGrantSmsPerm"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:backgroundTint="#1E293B"
+                            android:minHeight="42dp"
+                            android:text="Allow SMS Permission"
+                            android:textAllCaps="false"
+                            android:textColor="#FBBF24"
+                            android:textSize="11sp" />
+
+                        <View
+                            android:layout_width="8dp"
+                            android:layout_height="1dp" />
+
+                        <Button
+                            android:id="@+id/btnCycleSimMode"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:backgroundTint="#1E293B"
+                            android:minHeight="42dp"
+                            android:text="SIM: Auto Rotate"
+                            android:textAllCaps="false"
+                            android:textColor="#38BDF8"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
                 <!-- 24/7 Server Readiness & Updates Card -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1607,6 +1678,7 @@
         </LinearLayout>
 
         <View
+            android:id="@+id/spacerTabLogs"
             android:layout_width="8dp"
             android:layout_height="1dp" />
 

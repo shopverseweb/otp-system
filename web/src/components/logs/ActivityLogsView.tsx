@@ -13,6 +13,7 @@ const FILTER_OPTIONS: { id: LogFilter; label: string }[] = [
   { id: 'OTP', label: 'OTP Traffic' },
   { id: 'API_KEY', label: 'API Keys' },
   { id: 'WHATSAPP', label: 'WhatsApp' },
+  { id: 'SMS', label: 'Masked SMS' },
 ];
 
 export function ActivityLogsView() {

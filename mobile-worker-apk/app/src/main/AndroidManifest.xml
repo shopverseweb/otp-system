@@ -12,6 +12,10 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
     <application
         android:allowBackup="true"
@@ -76,6 +80,12 @@
         <!-- Restores ongoing server notification immediately if dismissed on Android 14-16 -->
         <receiver
             android:name=".NotificationDeleteReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- Carrier SMS SENT & DELIVERED receipt receiver for Free SIM OTP Gateway -->
+        <receiver
+            android:name=".SmsStatusReceiver"
             android:enabled="true"
             android:exported="false" />
 

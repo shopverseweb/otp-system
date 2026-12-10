@@ -30,9 +30,12 @@ export interface OtpCallerContext {
   project: PublicProjectApiKey | null;
 }
 
-export async function resolveOtpCaller(req: NextRequest): Promise<OtpCallerContext> {
+export async function resolveOtpCaller(req: NextRequest): Promise<OtpCallerContext & { wrongProduct?: boolean }> {
   const rawKey = extractApiKey(req);
   if (rawKey) {
+    if (rawKey.startsWith('sms_live_')) {
+      return { authorized: false, wrongProduct: true, isAdmin: false, project: null };
+    }
     const project = await resolveProjectByApiKey(rawKey);
     if (project) {
       return {
@@ -74,6 +77,17 @@ export async function resolveOtpCaller(req: NextRequest): Promise<OtpCallerConte
 
 export async function handleSendOtp(req: NextRequest) {
   const caller = await resolveOtpCaller(req);
+  if (caller.wrongProduct) {
+    return jsonWithCors(
+      req,
+      {
+        ok: false,
+        code: 'WRONG_PRODUCT_KEY',
+        error: 'SMS API keys (sms_live_*) cannot be used on WhatsApp OTP endpoints. Use /api/v1/sms/otp/send instead.',
+      },
+      403
+    );
+  }
   if (!caller.authorized || !caller.project) {
     await addActivityLog({
       category: 'OTP',

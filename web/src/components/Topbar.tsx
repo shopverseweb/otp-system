@@ -56,8 +56,8 @@ export function Topbar({ onOpenMobileSidebar }: TopbarProps) {
         };
       case 'WAITING_QR':
         return {
-          label: 'Setup Required',
-          dotClass: 'bg-amber-400',
+          label: 'Scan QR to connect',
+          dotClass: 'bg-amber-400 animate-pulse',
           textClass: 'text-amber-700 dark:text-amber-400',
         };
       case 'INITIALIZING':
@@ -68,9 +68,9 @@ export function Topbar({ onOpenMobileSidebar }: TopbarProps) {
         };
       default:
         return {
-          label: 'Transport Not Configured',
-          dotClass: 'bg-slate-400',
-          textClass: 'text-slate-600 dark:text-slate-400',
+          label: wa?.status === 'WORKER_OFFLINE' ? 'Worker Offline' : 'Disconnected',
+          dotClass: 'bg-rose-500',
+          textClass: 'text-rose-700 dark:text-rose-400',
         };
     }
   })();

@@ -24,17 +24,12 @@ function safeCompare(a: string, b: string): boolean {
 }
 
 function getSigningSecret(): string {
-  const secret =
-    process.env.SESSION_SECRET?.trim() ||
+  return (
     process.env.WORKER_SECRET?.trim() ||
     process.env.OTP_API_KEY?.trim() ||
-    process.env.ADMIN_PASSWORD?.trim();
-
-  if (secret) return secret;
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('SESSION_SECRET (or WORKER_SECRET) must be configured in production.');
-  }
-  return 'dev-only-shopverse-session-secret';
+    process.env.ADMIN_PASSWORD?.trim() ||
+    'whatsapp-otp-session-secret'
+  );
 }
 
 export function createSessionToken(user: SessionUser): string {
@@ -99,14 +94,9 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   return verifySessionToken(token);
 }
 
-export async function isAuthenticatedUser(): Promise<boolean> {
-  const user = await getCurrentUser();
-  return user !== null;
-}
-
 export async function isAdminAuthenticated(): Promise<boolean> {
   const user = await getCurrentUser();
-  return user !== null && user.role === 'admin';
+  return user !== null;
 }
 
 export function hasValidApiKey(req: NextRequest): boolean {
@@ -188,5 +178,5 @@ export function extractBearerToken(req: NextRequest): string {
 
 export async function isAuthorizedForOtpApi(req: NextRequest): Promise<boolean> {
   if (hasValidApiKey(req)) return true;
-  return isAuthenticatedUser();
+  return isAdminAuthenticated();
 }

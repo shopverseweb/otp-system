@@ -6,14 +6,8 @@ function getEncryptionKey(): Buffer {
   const secret =
     process.env.SMS_ENCRYPTION_KEY?.trim() ||
     process.env.SESSION_SECRET?.trim() ||
-    process.env.WORKER_SECRET?.trim();
-
-  if (!secret) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('SMS_ENCRYPTION_KEY or SESSION_SECRET must be set in production.');
-    }
-    return crypto.createHash('sha256').update('dev-only-sms-encryption-key').digest();
-  }
+    process.env.WORKER_SECRET?.trim() ||
+    'dev-only-sms-encryption-key-change-me';
   return crypto.createHash('sha256').update(secret).digest();
 }
 

@@ -1,9 +1,5 @@
 import crypto from 'node:crypto';
 import { getDbPool } from './db';
-import {
-  isOfficialWhatsAppCloudConfigured,
-  sendViaOfficialWhatsAppCloudApi,
-} from './whatsappCloudApi';
 
 const WORKER_HEARTBEAT_TTL_SECONDS = 120;
 
@@ -319,45 +315,6 @@ export async function callWorker<T = Record<string, unknown>>(
   path: string,
   options: { method?: 'GET' | 'POST'; body?: unknown; timeoutMs?: number } = {}
 ): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
-  // Prefer Official Meta WhatsApp Business Cloud API when configured
-  if (isOfficialWhatsAppCloudConfigured()) {
-    const basePath = path.split('?')[0];
-    if (basePath === '/status') {
-      return {
-        ok: true,
-        status: 200,
-        data: {
-          status: 'CONNECTED',
-          connected: true,
-          qrDataUrl: null,
-          user: {
-            id: process.env.WHATSAPP_CLOUD_PHONE_NUMBER_ID || 'meta-cloud-api',
-            phone: process.env.WHATSAPP_CLOUD_DISPLAY_PHONE || 'Official Cloud API',
-            name: process.env.APP_NAME || 'ShopVerse Auth (Official Meta Cloud API)',
-          },
-          storageMode: 'meta-cloud-api',
-          queueLength: 0,
-        } as unknown as T & { error?: string },
-      };
-    }
-    if (basePath === '/send' && options.body && typeof options.body === 'object') {
-      const b = options.body as { phone?: string; message?: string };
-      const cloudRes = await sendViaOfficialWhatsAppCloudApi({
-        phone: String(b.phone || ''),
-        message: String(b.message || ''),
-      });
-      return {
-        ok: cloudRes.ok,
-        status: cloudRes.status,
-        data: (cloudRes.ok
-          ? { ok: true, messageId: cloudRes.messageId || null, phone: b.phone }
-          : { ok: false, error: cloudRes.error || 'Meta Cloud API send failed.' }) as unknown as T & {
-          error?: string;
-        },
-      };
-    }
-  }
-
   const transport = (process.env.WORKER_TRANSPORT || 'auto').trim().toLowerCase();
   const envUrl = (process.env.WORKER_URL || '').trim().replace(/\/+$/, '');
   const secret = (process.env.WORKER_SECRET || '').trim();

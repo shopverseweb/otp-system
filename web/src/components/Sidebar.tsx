@@ -7,24 +7,26 @@ import {
   ActivityIcon,
   CloseIcon,
   CodeIcon,
+  DownloadIcon,
   KeyIcon,
   MessageSquareIcon,
   PanelLeftCloseIcon,
   PanelLeftOpenIcon,
   QrIcon,
   ShieldIcon,
+  SmartphoneIcon,
   UsersIcon,
 } from '@/components/Icons';
 import { useDashboard } from '@/context/DashboardContext';
 
 export const NAV_ITEMS = [
-  { href: '/', label: 'Overview & Console', description: 'OTP Gateway & Official Cloud API', icon: QrIcon, adminOnly: false, section: 'OTP GATEWAY' },
-  { href: '/keys', label: 'Project API Keys', description: 'Manage otp_live_* project keys', icon: KeyIcon, adminOnly: false, section: 'OTP GATEWAY' },
+  { href: '/', label: 'Overview & Console', description: 'WhatsApp Device & OTP Console', icon: QrIcon, adminOnly: false, section: 'WHATSAPP OTP' },
+  { href: '/keys', label: 'WhatsApp API Keys', description: 'Manage otp_live_* project keys', icon: KeyIcon, adminOnly: false, section: 'WHATSAPP OTP' },
   { href: '/sms', label: 'SMS Console', description: 'Send & verify masked SMS OTPs', icon: MessageSquareIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
   { href: '/sms/keys', label: 'SMS API Keys', description: 'Manage sms_live_* keys & Sender IDs', icon: KeyIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
   { href: '/sms/reports', label: 'Delivery Reports', description: 'Carrier DLR status & logs', icon: ActivityIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
   { href: '/sms/providers', label: 'Providers & Credits', description: 'Masking gateways, Twilio & credits', icon: ShieldIcon, adminOnly: false, section: 'SMS OTP (MASKED)' },
-  { href: '/integrate', label: 'Integrate & SDKs', description: 'REST APIs & Client SDKs', icon: CodeIcon, adminOnly: false, section: 'PLATFORM' },
+  { href: '/integrate', label: 'Integrate & SDKs', description: 'WhatsApp & SMS REST + SDKs', icon: CodeIcon, adminOnly: false, section: 'PLATFORM' },
   { href: '/logs', label: 'Activity Logs', description: 'Audit & OTP history', icon: ActivityIcon, adminOnly: true, section: 'PLATFORM' },
   { href: '/users', label: 'User Management', description: 'Manage users & roles', icon: UsersIcon, adminOnly: true, section: 'PLATFORM' },
 ] as const;
@@ -47,22 +49,47 @@ export function Sidebar({
   const isAdmin = currentUser?.role === 'admin';
   const visibleNavItems = NAV_ITEMS.filter((item) => !item.adminOnly || isAdmin);
 
-  const [portalVersion, setPortalVersion] = useState<string>('2.1.0');
+  const [apkMeta, setApkMeta] = useState<{ version: string; url: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch('/api/worker-update', { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!cancelled && data?.ok && data?.apkVersionName) {
-          setPortalVersion(String(data.apkVersionName));
-        }
-      })
-      .catch(() => {});
+
+    const loadLatestRelease = () => {
+      fetch(`/api/worker-update?t=${Date.now()}`, { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (cancelled || !data?.ok || !data?.apkUrl) return;
+          setApkMeta({
+            version: String(data.apkVersionName || 'latest'),
+            url: String(data.apkUrl),
+          });
+        })
+        .catch(() => {});
+    };
+
+    loadLatestRelease();
+    const intervalId = window.setInterval(loadLatestRelease, 60_000);
+    const onFocus = () => loadLatestRelease();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') loadLatestRelease();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       cancelled = true;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
+
+  // Always point to the dynamic /api/worker-update/download endpoint so even an idle tab
+  // always downloads the very latest published APK on click.
+  const apkDownloadHref = '/api/worker-update/download';
+  const apkFileName = apkMeta?.version
+    ? `whatsapp-otp-worker-v${apkMeta.version}.apk`
+    : 'whatsapp-otp-worker.apk';
 
   const renderContent = (isCollapsed: boolean, isMobile = false) => (
     <div className="flex h-full flex-col bg-white dark:bg-slate-900">
@@ -75,19 +102,22 @@ export function Sidebar({
         <Link
           href="/"
           onClick={onCloseMobile}
-          title="ShopVerse Auth"
+          title="WhatsApp OTP"
           className="flex items-center gap-2.5 transition hover:opacity-90"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm ring-1 ring-indigo-500/30">
-            <ShieldIcon className="h-5 w-5" />
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt="WhatsApp OTP Logo"
+            className="h-9 w-9 shrink-0 rounded-xl shadow-sm ring-1 ring-emerald-600/15"
+          />
           {!isCollapsed && (
             <div className="leading-tight">
               <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                ShopVerse <span className="text-indigo-600 dark:text-indigo-400">Auth</span>
+                WhatsApp <span className="text-emerald-600 dark:text-emerald-400">OTP</span>
               </span>
               <span className="block text-[11px] font-medium text-slate-400 dark:text-slate-500">
-                OTP Verification Gateway
+                Verification Gateway
               </span>
             </div>
           )}
@@ -119,7 +149,7 @@ export function Sidebar({
 
       {/* Navigation Links Grouped by Product */}
       <div className="flex-1 overflow-y-auto px-3 py-5">
-        {(['OTP GATEWAY', 'SMS OTP (MASKED)', 'PLATFORM'] as const).map((sectionName, sIdx) => {
+        {(['WHATSAPP OTP', 'SMS OTP (MASKED)', 'PLATFORM'] as const).map((sectionName, sIdx) => {
           const items = visibleNavItems.filter((item) => item.section === sectionName);
           if (items.length === 0) return null;
           return (
@@ -167,6 +197,54 @@ export function Sidebar({
         })}
       </div>
 
+      {/* Android Worker APK Download Card */}
+      <div className={isCollapsed ? 'px-2 pb-3' : 'px-3 pb-3'}>
+        {isCollapsed ? (
+          <a
+            href={apkDownloadHref}
+            download={apkFileName}
+            title={`Download Android Worker APK${apkMeta?.version ? ` (v${apkMeta.version})` : ''}`}
+            aria-label="Download Android Worker APK"
+            className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-200/80 bg-emerald-50 text-emerald-700 shadow-sm transition hover:bg-emerald-100 hover:text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/70"
+          >
+            <DownloadIcon className="h-4 w-4" />
+          </a>
+        ) : (
+          <div className="rounded-2xl border border-emerald-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-emerald-50/40 p-3.5 shadow-sm dark:border-emerald-800/60 dark:from-emerald-950/60 dark:via-slate-900 dark:to-emerald-950/30">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/10 text-emerald-600 ring-1 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-400 dark:ring-emerald-400/20">
+                  <SmartphoneIcon className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                    Android Worker
+                  </p>
+                  <p className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                    24/7 Mobile Gateway
+                  </p>
+                </div>
+              </div>
+              {apkMeta?.version && (
+                <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-900/70 dark:text-emerald-300 dark:ring-emerald-700/60">
+                  v{apkMeta.version}
+                </span>
+              )}
+            </div>
+
+            <a
+              href={apkDownloadHref}
+              download={apkFileName}
+              onClick={onCloseMobile}
+              className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.99] dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400"
+            >
+              <DownloadIcon className="h-3.5 w-3.5" />
+              <span>Download APK</span>
+            </a>
+          </div>
+        )}
+      </div>
+
       {/* Footer / Expand Button when collapsed */}
       <div
         className={`border-t border-slate-200/80 py-3.5 dark:border-slate-800/80 ${
@@ -184,28 +262,21 @@ export function Sidebar({
             <PanelLeftOpenIcon className="h-4 w-4" />
           </button>
         ) : (
-          <div className="space-y-1 text-[11px] leading-tight">
+          <div className="space-y-0.5 text-[11px] leading-tight">
             <p className="font-medium text-slate-500 dark:text-slate-400">
               &copy; {new Date().getFullYear()} Developed by{' '}
               <a
                 href="https://github.com/shopverseweb"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
               >
                 ShopVerseWeb
               </a>
             </p>
             <p className="text-[10px] text-slate-400 dark:text-slate-500">
-              ShopVerse Auth · v{portalVersion}
+              WhatsApp OTP Gateway{apkMeta?.version ? ` · v${apkMeta.version}` : ''}
             </p>
-            <div className="flex gap-2 pt-0.5 text-[10px] text-slate-400">
-              <Link href="/privacy" onClick={onCloseMobile} className="hover:text-indigo-500 hover:underline">Privacy</Link>
-              <span>·</span>
-              <Link href="/terms" onClick={onCloseMobile} className="hover:text-indigo-500 hover:underline">Terms</Link>
-              <span>·</span>
-              <Link href="/contact" onClick={onCloseMobile} className="hover:text-indigo-500 hover:underline">Contact</Link>
-            </div>
           </div>
         )}
       </div>

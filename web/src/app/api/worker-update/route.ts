@@ -1,18 +1,33 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { resolveLatestRelease } from '@/lib/apkRelease';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Public binary update manifest hosting is disabled to ensure this domain
- * does not distribute unsigned executables or APK files.
- */
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const release = await resolveLatestRelease(req.nextUrl.origin);
+  if (!release) {
+    return NextResponse.json(
+      { ok: false, error: 'No update manifest published yet.' },
+      { status: 404 }
+    );
+  }
+
   return NextResponse.json(
     {
-      ok: false,
-      code: 'BINARY_DISTRIBUTION_DISABLED',
-      error: 'Public binary update distribution is disabled on this domain.',
+      ok: true,
+      workerVersion: release.workerVersion,
+      workerSha256: release.workerSha256,
+      workerUrl: release.workerUrl,
+      apkVersionCode: release.apkVersionCode,
+      apkVersionName: release.apkVersionName,
+      apkUrl: release.apkUrl,
+      releaseNotes: release.releaseNotes,
+      updatedAt: release.updatedAt,
     },
-    { status: 410 }
+    {
+      headers: {
+        'Cache-Control': 'no-store, max-age=0',
+      },
+    }
   );
 }

@@ -16,6 +16,8 @@ export function buildCorsHeaders(req: NextRequest, allowedOrigins?: string[]): R
     } else {
       allowOrigin = list[0] || '';
     }
+  } else if (origin) {
+    allowOrigin = origin;
   }
 
   const headers: Record<string, string> = {

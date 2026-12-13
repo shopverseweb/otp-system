@@ -1,0 +1,24 @@
+# Production Security Checklist — ShopVerse Auth
+
+- [x] **No malicious scripts, hidden iframes, or obfuscated payloads** verified across `web/src/**` and `web/public/**`
+- [x] **Unsigned public APK & executable hosting removed** (`otp-worker-v2.1.0.apk`, `worker.cjs`, `manifest.json` deleted; `/api/worker-update*` returns `410 Gone`)
+- [x] **Unofficial WhatsApp QR & phone-number pairing UI removed** (`WhatsAppDeviceCard.tsx` replaced; `/api/wa/pair-code` returns `410 Gone`)
+- [x] **Misleading WhatsApp branding & green icons removed** (rebranded to ShopVerse Auth with neutral `icon.svg` and non-affiliation notices)
+- [x] **Official Meta WhatsApp Business Cloud API adapter implemented** (`web/src/lib/whatsappCloudApi.ts`)
+- [x] **First-party OTP security verified** (`crypto.randomInt`, salted SHA-256 hash, `timingSafeEqual`, 5-min expiry, single-use deletion, 5-attempt lockout, 60s cooldown, daily cap)
+- [x] **No plaintext OTPs exposed in production responses or logs** (`mockOtp` restricted to non-production)
+- [x] **Auth brute-force rate limiting active** (`/api/auth/login`, `/api/auth/signup`, `/api/mobile/login`)
+- [x] **CSRF Origin validation enforced** on cookie-authenticated mutating `/api/*` routes (`web/src/middleware.ts`)
+- [x] **API payload size cap (256 KB) & `Cache-Control: no-store` enforced** (`web/src/middleware.ts`)
+- [x] **Fail-closed production secrets** (no hardcoded production fallback secrets in `auth.ts`, `otpStore.ts`, `sms/crypto.ts`)
+- [x] **Strict RBAC helper (`isAdminAuthenticated()`)** checks `role === 'admin'`
+- [x] **Account enumeration mitigated** on public `/api/auth/signup`
+- [x] **Security headers verified live** (HSTS, CSP `frame-ancestors 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `X-Powered-By` disabled)
+- [x] **Dependency audit clean** (`npm audit`: 0 vulnerabilities)
+- [x] **All 6 public trust pages live** (`/about`, `/security`, `/privacy`, `/terms`, `/data-deletion`, `/contact`)
+- [x] **Google Search Console meta verification hook ready** (`NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`)
+- [x] **Automated security tests passed** (27/27 local, 26/26 live production)
+- [ ] **Owner Manual Step:** Add `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` in Vercel, verify property in Google Search Console, and submit Safe Browsing reconsideration request
+- [ ] **Owner Manual Step:** Update placeholder owner contact email / business address in `/contact` and `/about`
+- [ ] **Owner Manual Step:** Add dedicated `SESSION_SECRET` and `SMS_ENCRYPTION_KEY` in Vercel Production env vars
+- [ ] **Owner Manual Step:** Push local Git commits to GitHub via GitHub Desktop

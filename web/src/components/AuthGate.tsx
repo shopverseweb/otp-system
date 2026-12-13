@@ -1,7 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { MoonIcon, SunIcon } from '@/components/Icons';
+import Link from 'next/link';
+import { MoonIcon, ShieldIcon, SunIcon } from '@/components/Icons';
 import { useDashboard } from '@/context/DashboardContext';
 
 type AuthMode = 'signin' | 'signup';
@@ -72,20 +73,22 @@ export function AuthGate() {
 
       <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 flex flex-col items-center text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="WhatsApp OTP Logo"
-            className="mb-3 h-14 w-14 rounded-2xl shadow-md shadow-emerald-600/20 ring-1 ring-emerald-600/15"
-          />
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 ring-1 ring-indigo-500/30">
+            <ShieldIcon className="h-7 w-7" />
+          </div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            WhatsApp <span className="text-emerald-600 dark:text-emerald-400">OTP</span>
+            ShopVerse <span className="text-indigo-600 dark:text-indigo-400">Auth</span>
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {authMode === 'signin'
-              ? 'Sign in to your account to continue'
-              : 'Create your account to get started'}
+              ? 'Sign in to your ShopVerseWeb developer account'
+              : 'Create your ShopVerseWeb developer account'}
           </p>
+        </div>
+
+        <div className="mb-5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-[11px] leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+          <strong className="font-semibold text-slate-800 dark:text-slate-100">Independent Developer Service:</strong>{' '}
+          Operated by ShopVerseWeb for your own app&apos;s OTP authentication. Not affiliated with WhatsApp LLC or Meta Platforms, Inc. Never enter third-party WhatsApp verification codes here.
         </div>
 
         <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
@@ -251,16 +254,43 @@ export function AuthGate() {
           )}
         </p>
 
-        <footer className="mt-6 border-t border-slate-200/70 pt-4 text-center text-[11px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
-          &copy; {new Date().getFullYear()} WhatsApp OTP Gateway &middot; Developed by{' '}
-          <a
-            href="https://github.com/shopverseweb"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-          >
-            ShopVerseWeb
-          </a>
+        <footer className="mt-6 space-y-2 border-t border-slate-200/70 pt-4 text-center text-[11px] text-slate-500 dark:border-slate-800/80 dark:text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 font-medium">
+            <Link href="/about" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              About
+            </Link>
+            <span>&middot;</span>
+            <Link href="/security" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              Security
+            </Link>
+            <span>&middot;</span>
+            <Link href="/privacy" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              Privacy
+            </Link>
+            <span>&middot;</span>
+            <Link href="/terms" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              Terms
+            </Link>
+            <span>&middot;</span>
+            <Link href="/data-deletion" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              Data Deletion
+            </Link>
+            <span>&middot;</span>
+            <Link href="/contact" className="hover:text-indigo-600 hover:underline dark:hover:text-indigo-400">
+              Contact
+            </Link>
+          </div>
+          <p>
+            &copy; {new Date().getFullYear()} ShopVerse Auth &middot; Developed by{' '}
+            <a
+              href="https://github.com/shopverseweb"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            >
+              ShopVerseWeb
+            </a>
+          </p>
         </footer>
       </div>
     </main>

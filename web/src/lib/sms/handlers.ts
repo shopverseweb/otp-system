@@ -253,7 +253,11 @@ export async function handleSmsSendOtp(req: NextRequest) {
       dispatch.errorCode === 'SMS_CREDITS_EXHAUSTED' ||
       dispatch.errorCode === 'SMS_MONTHLY_LIMIT_REACHED'
         ? 402
-        : 502;
+        : dispatch.errorCode === 'SIM_WORKER_OFFLINE' ||
+          dispatch.errorCode === 'SIM_DAILY_LIMIT_REACHED' ||
+          dispatch.errorCode === 'SIM_WORKER_TIMEOUT'
+        ? 503
+        : 422;
     return jsonWithCors(
       req,
       {
@@ -293,8 +297,14 @@ export async function handleSmsSendOtp(req: NextRequest) {
       purpose,
       expiresInSeconds: smsKey.expiryMinutes * 60,
       cooldownSeconds: SMS_COOLDOWN_SECONDS,
-      // Only expose mockOtp when running in mock_fallback mode for convenient local testing
-      ...(dispatch.provider === 'mock' ? { mockOtp: otp, mockNote: 'Mock provider active — configure a real masking provider in Admin → SMS Providers for live carrier delivery.' } : {}),
+      // Only expose mockOtp in non-production development environments
+      ...(dispatch.provider === 'mock' && process.env.NODE_ENV !== 'production'
+        ? {
+            mockOtp: otp,
+            mockNote:
+              'Development mock provider active — configure a real masking provider for live carrier delivery.',
+          }
+        : {}),
     },
     200,
     smsKey.allowedOrigins

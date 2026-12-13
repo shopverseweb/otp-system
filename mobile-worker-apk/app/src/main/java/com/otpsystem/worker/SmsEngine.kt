@@ -163,12 +163,19 @@ class SmsEngine(private val context: Context) {
     }
 
     private fun resolveSmsManager(subscriptionId: Int): SmsManager {
+        val effectiveSubId = if (subscriptionId > 0) {
+            subscriptionId
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            android.telephony.SubscriptionManager.getDefaultSmsSubscriptionId()
+        } else {
+            -1
+        }
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val base = context.getSystemService(SmsManager::class.java)
-            if (subscriptionId > 0) base.createForSubscriptionId(subscriptionId) else base
+            if (effectiveSubId > 0) base.createForSubscriptionId(effectiveSubId) else base
         } else {
             @Suppress("DEPRECATION")
-            if (subscriptionId > 0) SmsManager.getSmsManagerForSubscriptionId(subscriptionId)
+            if (effectiveSubId > 0) SmsManager.getSmsManagerForSubscriptionId(effectiveSubId)
             else SmsManager.getDefault()
         }
     }

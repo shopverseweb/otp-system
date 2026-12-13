@@ -3,14 +3,19 @@ import { DashboardShell } from '@/components/DashboardShell';
 import { DashboardProvider } from '@/context/DashboardContext';
 import './globals.css';
 
+const googleSiteVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
+
 export const metadata: Metadata = {
-  title: 'WhatsApp OTP — Verification Service',
-  description: 'WhatsApp QR-based OTP delivery, verification, and multi-project API gateway.',
-  icons: {
-    icon: '/favicon.png',
-    shortcut: '/favicon.png',
-    apple: '/favicon.png',
-  },
+  title: 'ShopVerse Auth — Developer OTP & Verification Gateway',
+  description:
+    'Independent developer OTP verification platform by ShopVerseWeb using Official WhatsApp Business Cloud API and Masked SMS.',
+  ...(googleSiteVerification
+    ? {
+        verification: {
+          google: googleSiteVerification,
+        },
+      }
+    : {}),
 };
 
 const themeInitScript = `

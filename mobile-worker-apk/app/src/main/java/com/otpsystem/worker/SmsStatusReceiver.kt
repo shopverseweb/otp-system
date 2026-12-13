@@ -61,8 +61,10 @@ class SmsStatusReceiver : BroadcastReceiver() {
         SmsManager.RESULT_ERROR_NO_SERVICE -> "NO_SERVICE" to "SIM has no cellular service."
         SmsManager.RESULT_ERROR_RADIO_OFF -> "RADIO_OFF" to "Phone cellular radio / airplane mode is off."
         SmsManager.RESULT_ERROR_NULL_PDU -> "NULL_PDU" to "SMS PDU encoding failed."
-        SmsManager.RESULT_ERROR_GENERIC_FAILURE -> "GENERIC_FAILURE" to "Carrier rejected SMS (check SMS bundle / balance)."
-        else -> "SMS_ERROR_$code" to "Carrier SMS error code $code."
+        SmsManager.RESULT_ERROR_GENERIC_FAILURE -> "GENERIC_FAILURE" to "Carrier rejected SMS — check SMS balance/bundle on this SIM or switch SIM 1/SIM 2."
+        32 -> "NO_DEFAULT_SMS_APP" to "No default SMS app set on phone. Open Phone Settings → Default Apps → SMS app and select Messages."
+        124 -> "CARRIER_REJECTED" to "Carrier modem rejected SMS (code 124) — check SMS balance/package on selected SIM or switch SIM 1 / SIM 2 in app Settings."
+        else -> "SMS_ERROR_$code" to "Carrier SMS error code $code (check SIM balance/package or signal)."
     }
 
     private fun reportStatus(

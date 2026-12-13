@@ -1,11 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createMobileToken } from '@/lib/auth';
 import { addActivityLog } from '@/lib/logs';
+import { checkAuthRateLimit, getClientIp } from '@/lib/rateLimit';
 import { authenticateUser } from '@/lib/users';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const ipLimit = checkAuthRateLimit({
+    key: `mobile-login:ip:${ip}`,
+    maxAttempts: 12,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!ipLimit.allowed) {
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'RATE_LIMITED',
+        error: `Too many login attempts. Retry in ${ipLimit.retryAfterSeconds}s.`,
+      },
+      { status: 429, headers: { 'Retry-After': String(ipLimit.retryAfterSeconds) } }
+    );
+  }
+
   try {
     const body = await req.json();
     const identifier = String(body?.identifier ?? body?.email ?? body?.phone ?? '').trim();

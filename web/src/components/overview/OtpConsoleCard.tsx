@@ -101,7 +101,7 @@ export function OtpConsoleCard() {
             OTP Console
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Send and verify live WhatsApp verification codes
+            Send and verify first-party OTP verification codes
           </p>
         </div>
 
@@ -135,7 +135,7 @@ export function OtpConsoleCard() {
         <form onSubmit={handleSendOtp} className="space-y-4">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
-              Recipient WhatsApp Number
+              Recipient Phone Number
             </label>
             <input
               type="text"
@@ -208,7 +208,7 @@ export function OtpConsoleCard() {
               : cooldown > 0
               ? `Resend available in ${cooldown}s`
               : !wa?.connected
-              ? 'Connect WhatsApp Device First'
+              ? 'Configure Messaging Transport First'
               : 'Send Verification Code'}
           </button>
         </form>

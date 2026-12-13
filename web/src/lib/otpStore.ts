@@ -82,11 +82,16 @@ export function createVerificationToken(payload: {
   purpose: string;
   projectId: string;
 }): string {
-  const secret =
+  const configuredSecret =
+    process.env.SESSION_SECRET?.trim() ||
     process.env.WORKER_SECRET?.trim() ||
     process.env.OTP_API_KEY?.trim() ||
-    process.env.ADMIN_PASSWORD?.trim() ||
-    'otp-verify-secret';
+    process.env.ADMIN_PASSWORD?.trim();
+
+  if (!configuredSecret && process.env.NODE_ENV === 'production') {
+    throw new Error('SESSION_SECRET (or WORKER_SECRET) must be configured in production.');
+  }
+  const secret = configuredSecret || 'dev-only-otp-verify-secret';
 
   const body = Buffer.from(
     JSON.stringify({

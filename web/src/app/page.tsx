@@ -11,7 +11,7 @@ export default function OverviewPage() {
           Overview
         </h2>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Manage your paired WhatsApp device, test live OTP delivery, and monitor your separate Masked SMS OTP Gateway.
+          Manage your official OTP messaging transport, test first-party verification codes, and monitor your Masked SMS OTP Gateway.
         </p>
       </div>
 

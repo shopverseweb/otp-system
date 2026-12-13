@@ -1,22 +1,19 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { resolveLatestRelease } from '@/lib/apkRelease';
+import { NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * Permanent stable download link (/api/worker-update/download) that always
- * auto-discovers and redirects to the latest published Android Worker APK.
+ * Direct unsigned APK binary hosting has been disabled for security & Safe Browsing compliance.
+ * Use the Official Meta WhatsApp Business Cloud API or the Masked SMS OTP Gateway instead.
  */
-export async function GET(req: NextRequest) {
-  const release = await resolveLatestRelease(req.nextUrl.origin);
-  if (!release || !release.apkUrl) {
-    return NextResponse.json({ ok: false, error: 'No APK release published yet.' }, { status: 404 });
-  }
-
-  return NextResponse.redirect(release.apkUrl, {
-    status: 302,
-    headers: {
-      'Cache-Control': 'no-store, max-age=0',
+export async function GET() {
+  return NextResponse.json(
+    {
+      ok: false,
+      code: 'BINARY_HOSTING_DISABLED',
+      error:
+        'Direct unsigned APK downloads are disabled on this web domain for security compliance. Use the Official WhatsApp Business Cloud API or Masked SMS OTP Gateway.',
     },
-  });
+    { status: 410 }
+  );
 }

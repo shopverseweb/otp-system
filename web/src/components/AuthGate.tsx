@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { MoonIcon, SunIcon } from '@/components/Icons';
+import { BrandLogo, MoonIcon, SunIcon } from '@/components/Icons';
 import { useDashboard } from '@/context/DashboardContext';
 
 type AuthMode = 'signin' | 'signup';
@@ -72,12 +72,7 @@ export function AuthGate() {
 
       <div className="w-full max-w-md rounded-2xl border border-slate-200/90 bg-white p-8 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 flex flex-col items-center text-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="WhatsApp OTP Logo"
-            className="mb-3 h-14 w-14 rounded-2xl shadow-md shadow-emerald-600/20 ring-1 ring-emerald-600/15"
-          />
+          <BrandLogo className="mb-3 h-14 w-14 rounded-2xl shadow-md shadow-emerald-600/20 ring-1 ring-emerald-600/15" />
           <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             WhatsApp <span className="text-emerald-600 dark:text-emerald-400">OTP</span>
           </h1>

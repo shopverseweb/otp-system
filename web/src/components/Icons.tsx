@@ -1,3 +1,37 @@
+export function BrandLogo({ className = 'h-9 w-9' }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="OTP Verification Gateway Logo"
+    >
+      <defs>
+        <linearGradient id="otpBrandGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#10B981" />
+          <stop offset="100%" stopColor="#059669" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="16" fill="url(#otpBrandGrad)" />
+      <path
+        d="M32 13L17 19.5V31.5C17 41.2 23.4 49.9 32 52.5C40.6 49.9 47 41.2 47 31.5V19.5L32 13Z"
+        stroke="#FFFFFF"
+        strokeWidth="3.6"
+        strokeLinejoin="round"
+        fill="rgba(255,255,255,0.12)"
+      />
+      <path
+        d="M25.5 32.5L30 37L39.5 27.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function KeyIcon({ className = 'h-4 w-4' }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   ActivityIcon,
+  BrandLogo,
   CloseIcon,
   CodeIcon,
   DownloadIcon,
@@ -105,12 +106,7 @@ export function Sidebar({
           title="WhatsApp OTP"
           className="flex items-center gap-2.5 transition hover:opacity-90"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="WhatsApp OTP Logo"
-            className="h-9 w-9 shrink-0 rounded-xl shadow-sm ring-1 ring-emerald-600/15"
-          />
+          <BrandLogo className="h-9 w-9 shrink-0 rounded-xl shadow-sm ring-1 ring-emerald-600/15" />
           {!isCollapsed && (
             <div className="leading-tight">
               <span className="block text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">

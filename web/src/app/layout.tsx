@@ -7,8 +7,12 @@ export const metadata: Metadata = {
   title: 'WhatsApp OTP — Verification Service',
   description: 'WhatsApp QR-based OTP delivery, verification, and multi-project API gateway.',
   icons: {
-    icon: '/favicon.png',
-    shortcut: '/favicon.png',
+    icon: [
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.png', type: 'image/png', sizes: '192x192' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+    shortcut: '/favicon.ico',
     apple: '/favicon.png',
   },
 };

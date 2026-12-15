@@ -14,6 +14,7 @@ import {
   QrIcon,
   SunIcon,
 } from '@/components/Icons';
+import { AdUnit } from '@/components/ads/AdUnit';
 import { CodePlayground } from '@/components/home/CodePlayground';
 import { Hero3DPhone } from '@/components/home/Hero3DPhone';
 import { Quantum3DCanvas } from '@/components/home/Quantum3DCanvas';
@@ -433,6 +434,15 @@ export function HomeLandingPage({ onOpenAuth }: HomeLandingPageProps) {
         </div>
       </section>
 
+      {/* ===== NON-INTRUSIVE AD PLACEMENT 1 (HOME MID-PAGE) ===== */}
+      <div className="px-4 pt-10 sm:px-6 lg:px-8">
+        <AdUnit
+          slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_MID}
+          placementLabel="Home Mid-Page Banner"
+          variant="leaderboard"
+        />
+      </div>
+
       {/* ===== 5. INTERACTIVE DEVELOPER CODE PLAYGROUND ===== */}
       <section id="integrate" className="py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -660,6 +670,15 @@ export function HomeLandingPage({ onOpenAuth }: HomeLandingPageProps) {
           </div>
         </div>
       </section>
+
+      {/* ===== NON-INTRUSIVE AD PLACEMENT 2 (HOME PRE-FOOTER) ===== */}
+      <div className="px-4 pb-10 sm:px-6 lg:px-8">
+        <AdUnit
+          slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_HOME_BOTTOM}
+          placementLabel="Home Pre-Footer Banner"
+          variant="in-feed"
+        />
+      </div>
 
       {/* ===== 9. ENTERPRISE SECURITY SHIELD ===== */}
       <section className="border-t border-slate-200/70 bg-white/50 py-16 dark:border-slate-800/80 dark:bg-slate-900/30">

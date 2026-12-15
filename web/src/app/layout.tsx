@@ -4,6 +4,7 @@ import { DashboardProvider } from '@/context/DashboardContext';
 import './globals.css';
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://whatsapp-otp--system.vercel.app').replace(/\/+$/, '');
+const ADSENSE_CLIENT_ID = (process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || '').trim();
 
 export const viewport: Viewport = {
   themeColor: [
@@ -140,6 +141,16 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        {ADSENSE_CLIENT_ID && ADSENSE_CLIENT_ID.startsWith('ca-pub-') && (
+          <>
+            <meta name="google-adsense-account" content={ADSENSE_CLIENT_ID} />
+            <script
+              async
+              src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE_CLIENT_ID)}`}
+              crossOrigin="anonymous"
+            />
+          </>
+        )}
       </head>
       <body
         suppressHydrationWarning

@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
+import { AdUnit } from '@/components/ads/AdUnit';
 import { AuthGate } from '@/components/AuthGate';
 import { HomeLandingPage } from '@/components/home/HomeLandingPage';
 import { Sidebar } from '@/components/Sidebar';
@@ -96,6 +97,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-5 sm:px-6 lg:px-8">
+          <AdUnit
+            slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_DASHBOARD_FOOTER}
+            placementLabel="Dashboard Bottom Banner"
+            variant="dashboard-footer"
+          />
+        </div>
         <footer className="border-t border-slate-200/70 bg-white/60 px-4 py-4 text-center backdrop-blur-sm sm:px-6 lg:px-8 dark:border-slate-800/70 dark:bg-slate-900/40">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1.5 text-xs text-slate-500 sm:flex-row dark:text-slate-400">
             <p>

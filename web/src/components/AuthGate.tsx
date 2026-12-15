@@ -6,9 +6,14 @@ import { useDashboard } from '@/context/DashboardContext';
 
 type AuthMode = 'signin' | 'signup';
 
-export function AuthGate() {
+interface AuthGateProps {
+  initialMode?: AuthMode;
+  onBackHome?: () => void;
+}
+
+export function AuthGate({ initialMode = 'signin', onBackHome }: AuthGateProps) {
   const { theme, toggleTheme, loadSession } = useDashboard();
-  const [authMode, setAuthMode] = useState<AuthMode>('signin');
+  const [authMode, setAuthMode] = useState<AuthMode>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -54,6 +59,17 @@ export function AuthGate() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center bg-gradient-to-b from-slate-50 to-slate-100 px-4 py-10 dark:from-slate-950 dark:to-slate-900">
+      {onBackHome && (
+        <div className="absolute left-4 top-4 sm:left-6 sm:top-6">
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-emerald-500/50 hover:bg-slate-50 hover:text-emerald-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500/50 dark:hover:bg-slate-700 dark:hover:text-emerald-400"
+          >
+            &larr; Back to Home
+          </button>
+        </div>
+      )}
       <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
         <button
           type="button"

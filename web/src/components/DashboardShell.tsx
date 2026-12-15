@@ -1,15 +1,21 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { ReactNode, useEffect, useState } from 'react';
 import { AuthGate } from '@/components/AuthGate';
+import { HomeLandingPage } from '@/components/home/HomeLandingPage';
 import { Sidebar } from '@/components/Sidebar';
 import { Topbar } from '@/components/Topbar';
 import { useDashboard } from '@/context/DashboardContext';
 
+const PUBLIC_STATIC_ROUTES = new Set(['/about', '/privacy', '/terms', '/security', '/contact', '/data-deletion']);
+
 export function DashboardShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const { authChecked, authenticated } = useDashboard();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup' | null>(null);
 
   useEffect(() => {
     try {
@@ -19,6 +25,12 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
   }, []);
+
+  useEffect(() => {
+    if (authenticated) {
+      setAuthModalMode(null);
+    }
+  }, [authenticated]);
 
   function toggleCollapse() {
     setCollapsed((prev) => {
@@ -32,7 +44,23 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     });
   }
 
+  // Dedicated /home route always renders the 3D public landing page (even if logged in)
+  if (pathname === '/home') {
+    if (!authenticated && authModalMode) {
+      return <AuthGate initialMode={authModalMode} onBackHome={() => setAuthModalMode(null)} />;
+    }
+    return <HomeLandingPage onOpenAuth={(mode) => setAuthModalMode(mode)} />;
+  }
+
+  // Public informational/legal routes render directly without forcing login
+  if (PUBLIC_STATIC_ROUTES.has(pathname)) {
+    return <>{children}</>;
+  }
+
   if (!authChecked) {
+    if (pathname === '/') {
+      return <HomeLandingPage onOpenAuth={(mode) => setAuthModalMode(mode)} />;
+    }
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="h-7 w-7 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
@@ -41,7 +69,13 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   }
 
   if (!authenticated) {
-    return <AuthGate />;
+    if (authModalMode) {
+      return <AuthGate initialMode={authModalMode} onBackHome={() => setAuthModalMode(null)} />;
+    }
+    if (pathname === '/') {
+      return <HomeLandingPage onOpenAuth={(mode) => setAuthModalMode(mode)} />;
+    }
+    return <AuthGate onBackHome={() => { window.location.href = '/'; }} />;
   }
 
   return (
